@@ -3,8 +3,8 @@
 Track inventory. Understand profit. Sell smarter.
 
 A local React/Vite + Flask/SQLAlchemy + PostgreSQL resale inventory and
-profitability application for Purdue CS 348. All five development phases are
-implemented. Original Stage 1 examples are preserved in `archive/stage-1/`.
+profitability application for Purdue CS 348. All five Stage 2 development phases and the four Stage 3 implementation
+phases are documented. Original Stage 1 examples are preserved in `archive/stage-1/`.
 
 ## Run it on this computer
 
@@ -40,6 +40,24 @@ flow, decisions, test evidence, and limitations. Phase 3/4 source snapshots unde
 `docs/phase-3/source` and `docs/phase-4/source` preserve the exact intermediate
 versions; edit the active backend/frontend files, not those historical copies.
 
+## Stage 3 documentation
+
+- [Consolidated Stage 3 notes and rubric mapping](STAGE3_NOTES.md)
+- [Phase 1: SQL injection](docs/stage3-phase1-security.md)
+- [Phase 2: indexes](docs/stage3-phase2-indexes.md)
+- [Phase 3: transactions/isolation](docs/stage3-phase3-transactions.md)
+- [Phase 4: integration and documentation](docs/stage3-phase4-integration.md)
+
+For an existing database, `init-db` does not add indexes to existing tables.
+Install the Stage 3 indexes once (repeating this script is safe):
+
+```sh
+/opt/homebrew/opt/postgresql@17/bin/psql -h /private/tmp -p 5433 -d vendalyt -v ON_ERROR_STOP=1 --single-transaction -f backend/sql/stage3_indexes.sql
+```
+
+No reset or reseeding is required. New databases created from the current models
+receive these indexes with table creation.
+
 ## First-time setup on another Mac
 
 Prerequisites: Python 3.13, Node.js 22.12+ (22.23.3 tested), npm, PostgreSQL 17.
@@ -65,7 +83,7 @@ python3 run.py
 existing database cluster.** `init-db` creates missing tables but does not migrate
 existing definitions. `.env` loads without overriding existing shell variables;
 never commit credentials, `.env`, `.pgdata`, or dependency folders. This workspace
-currently has no Git repository; no commit or GitHub publication was performed.
+has a Git repository. No commit or publication was performed during Stage 3.
 
 The local cluster listens only on a Unix socket, not TCP. Its trust authentication
 is appropriate only for this single-user course setup: other local OS users may
@@ -185,9 +203,11 @@ npm run build
 npm run lint
 ```
 
-Final verification: 25 backend tests passed; a clean npm ci and the build/lint
-checks passed with the locked Vite 8.2.2 dependencies. Tests create
-random PostgreSQL schemas inside transactions and roll them back. Route-test
+Final Stage 3 verification: 37 backend tests and both Chrome workflows passed; a clean npm ci and the build/lint
+checks passed with the locked Vite 8.2.2 dependencies. Most tests create
+random PostgreSQL schemas inside transactions and roll them back. The four
+Stage 3 transaction tests instead commit fixtures in private schemas to test
+independent connections, then remove those schemas. Route-test
 commits release savepoints inside the uncommitted outer transaction. They do
 not reset existing inventory. Independent-connection browser tests verify real
 commit/persistence beyond those transaction-isolated unit/integration tests.
@@ -221,3 +241,7 @@ Separate-server alternative: run Flask with
   proxy does not ship inside the build. No external deployment is configured.
 - Launcher stops Flask/Vite but deliberately leaves the database running. To stop
   PostgreSQL explicitly: `/opt/homebrew/opt/postgresql@17/bin/pg_ctl -D .pgdata stop`.
+
+See the [Stage 3 submission checklist](docs/stage3-submission-checklist.md) for the
+exact screenshot-rubric cross-check, every-index query mapping, and remaining
+recording/code-access submission steps.

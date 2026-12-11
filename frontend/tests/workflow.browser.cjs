@@ -41,6 +41,11 @@ async function main() {
     const created = page.waitForResponse((response) => response.url().endsWith('/api/items') && response.request().method() === 'POST')
     await page.getByRole('button', { name: 'Add item', exact: true }).click()
     itemId = (await (await created).json()).id
+    await page.getByRole('button', { name: `Edit ${name}`, exact: true }).click()
+    await page.getByLabel('Condition', { exact: true }).fill('Very good')
+    await page.getByRole('button', { name: 'Save changes', exact: true }).click()
+    await page.getByRole('status').filter({ hasText: 'Item updated.' }).waitFor()
+    assert.equal((await get('/items')).find((entry) => entry.id === itemId).condition, 'Very good')
     await page.getByRole('button', { name: `Record sale for ${name}`, exact: true }).click()
     const optionNames = await page.locator('#sale-platform option').allTextContents()
     assert.deepEqual(optionNames.slice(1), platforms.map((entry) => entry.name))
@@ -53,6 +58,13 @@ async function main() {
     const sale = await (await recorded).json()
     saleId = sale.id
     assert.equal(sale.net_profit, '34.00')
+    const duplicate = await page.request.post(`${base}/api/sales`, { data: {
+      item_id: itemId, platform_id: platform.id, sale_price: '160.00',
+      shipping_cost: '10.00', sale_date: '2026-11-02',
+    } })
+    assert.equal(duplicate.status(), 409)
+    assert.ok((await duplicate.json()).error)
+    assert.equal((await get('/sales')).filter((entry) => entry.item_id === itemId).length, 1)
     await page.getByRole('button', { name: `Edit sale for ${name}`, exact: true }).waitFor()
     const summary = await get('/reports/summary')
     assert.equal(Number(summary.net_profit) - Number(baseline.net_profit), 34)
@@ -101,7 +113,7 @@ async function main() {
     await page.setViewportSize({ width: 1440, height: 1000 })
     await page.screenshot({ path: "/private/tmp/vendalyt-dashboard.png", fullPage: true })
     assert.deepEqual(errors, [])
-    console.log('PASS: sale CRUD, dynamic platforms, dashboard totals, filters/reset, $34→$70 report update, reload persistence, deletion restores unsold/report, empty result, mobile layout, no page errors.')
+    console.log('PASS: inventory edit, sale CRUD, duplicate rejection, dynamic platforms, dashboard totals, filters/reset, $34→$70 report update, reload persistence, deletion restores unsold/report, empty result, mobile layout, no page errors.')
   } finally {
     if (saleId) await page.request.delete(`${base}/api/sales/${saleId}`)
     if (itemId) await page.request.delete(`${base}/api/items/${itemId}`)

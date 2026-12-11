@@ -86,6 +86,36 @@ and platforms populated dynamically. Stop the application with Ctrl+C when done.
   equal weight; overall divides all profit by all revenue.
 - What changes if purchase cost/category is edited? Reports use current item
   fields; only fee percentage is explicitly snapshotted by this schema.
-- What is still future Stage 3 work? Index/performance analysis and explicit
-  concurrency/isolation demonstrations. Normal validation and parameter binding
-  are already present without adding those advanced demonstrations now.
+- Where is Stage 3 evidence? See `STAGE3_NOTES.md` and the four separate Stage 3
+  walkthroughs for injection, indexes, transactions, and integration results.
+
+
+## Stage 3 demonstration outline (8–9 minutes)
+
+This is a separate Stage 3 outline; the earlier workflow demonstrates Stage 2.
+Prepare with `python3 run.py`, open http://127.0.0.1:5173, and keep the source and
+`STAGE3_NOTES.md` available. Use your own test item and delete its sale before
+its item when finished. Do not reset the existing database.
+
+1. **0:00–1:00 — Application:** show inventory CRUD and a filtered Analytics report.
+   Explain that category/platform choices and results come from PostgreSQL.
+2. **1:00–3:00 — Injection:** open item/sale ORM writes and report conditions.
+   Explain bound values, typed validation, and the security tests. Distinguish
+   parameter binding from Psycopg server preparation after repeated execution.
+3. **3:00–5:00 — Indexes:** show the three declarations and SQL installation file.
+   Explain platform equality before sale-date range, the standalone date index,
+   and write/storage costs. Show the recorded actual plans in the Phase 2 notes:
+   the tiny dataset does not use the new indexes; do not claim a speedup.
+4. **5:00–7:00 — Transactions:** show commit and rollback handlers, then the
+   four transaction test results. Explain the 100 → 120 READ COMMITTED schedule
+   and two competing sales: observed blocking, one commit, one 409/rollback.
+   Contrast PostgreSQL MVCC with textbook strict 2PL and explain the unique key.
+5. **7:00–8:00 — AI disclosure:** explain your own backend/database work and
+   chosen indexes/isolation approaches, and Codex implementation/integration
+   assistance. Use the confirmed disclosure in STAGE3_NOTES section D.
+6. **8:00–9:00 — Verification/limits:** show 37 passing backend tests and browser
+   evidence, note separate report snapshots under concurrent writes and the
+   small-dataset index limitation, then finish. No deployment is required.
+
+Before recording, rehearse explaining the actual source and test assertions in
+your own words. This outline does not constitute a recording or submission.

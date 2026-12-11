@@ -33,6 +33,7 @@ class Item(db.Model):
     category = db.relationship("Category", backref=db.backref("items", passive_deletes="all"))
     sale = db.relationship("Sale", back_populates="item", uselist=False, passive_deletes="all")
     __table_args__ = (
+        db.Index("idx_items_category_id", "category_id"),
         db.CheckConstraint("purchase_price >= 0 AND purchase_price <> 'NaN'::numeric"),
         db.CheckConstraint("length(trim(name)) > 0"),
         db.CheckConstraint("length(trim(condition)) > 0"),
@@ -51,6 +52,8 @@ class Sale(db.Model):
     item = db.relationship("Item", back_populates="sale")
     platform = db.relationship("Platform", backref=db.backref("sales", passive_deletes="all"))
     __table_args__ = (
+        db.Index("idx_sales_sale_date", "sale_date"),
+        db.Index("idx_sales_platform_date", "platform_id", "sale_date"),
         db.CheckConstraint("sale_price >= 0 AND sale_price <> 'NaN'::numeric"),
         db.CheckConstraint("shipping_cost >= 0 AND shipping_cost <> 'NaN'::numeric"),
         db.CheckConstraint("fee_percentage BETWEEN 0 AND 100"),
